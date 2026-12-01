@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The editable timeline: drag to reorder; every change re-plans backwards at once.
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import StepRow from './StepRow.vue'
 import type { Step } from '../types'
@@ -17,6 +17,14 @@ const list = computed({
 })
 const slots = computed(() => backward(props.steps, props.target))
 
+// While dragging, and for a moment after, a tap must not open the editor.
+const dragging = ref(false)
+const quietUntil = ref(0)
+function onDragEnd() {
+  dragging.value = false
+  quietUntil.value = Date.now() + 400
+}
+
 function remove(s: Step) {
   const undo = removeStep(s.id)
   toast(t('deleted', { n: s.name }), undo)
@@ -24,13 +32,23 @@ function remove(s: Step) {
 </script>
 
 <template>
-  <VueDraggable v-model="list" handle=".handle" :animation="220" ghost-class="ghost" class="list">
+  <VueDraggable
+    v-model="list"
+    handle=".handle"
+    :animation="220"
+    ghost-class="ghost"
+    chosen-class="chosen"
+    class="list"
+    @start="dragging = true"
+    @end="onDragEnd"
+  >
     <StepRow
       v-for="(s, i) in list"
       :key="s.id"
       :step="s"
       :start="slots[i]?.start ?? 0"
       :end="slots[i]?.end ?? 0"
+      :quiet-until="dragging ? Infinity : quietUntil"
       @edit="ui.editId = s.id"
       @remove="remove(s)"
     />
@@ -48,6 +66,15 @@ function remove(s: Step) {
 }
 :deep(.ghost) {
   opacity: 0.35;
+}
+:deep(.chosen .row) {
+  border-color: rgba(255, 154, 60, 0.6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.list,
+.list :deep(*) {
+  -webkit-user-select: none;
+  user-select: none;
 }
 .finish {
   display: flex;

@@ -43,9 +43,9 @@ function remove() {
       </div>
 
       <div class="dial-row">
-        <button class="nudge" aria-label="-1" @click="nudge(-1)">−</button>
-        <DurationDial v-model="minutes" :emoji="step.emoji" :size="260" />
-        <button class="nudge" aria-label="+1" @click="nudge(1)">+</button>
+        <button class="nudge minus" aria-label="−1 min" @click="nudge(-1)" />
+        <DurationDial v-model="minutes" :emoji="step.emoji" :size="250" />
+        <button class="nudge plus" aria-label="+1 min" @click="nudge(1)" />
       </div>
       <p class="hint">{{ t('dialHint') }}</p>
 
@@ -90,15 +90,36 @@ function remove() {
   justify-content: center;
   gap: 4px;
 }
+/* − and + drawn as bars, so they sit exactly in the middle on every font. */
 .nudge {
+  position: relative;
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--card-2);
-  font-size: 22px;
   cursor: pointer;
+  touch-action: manipulation;
+}
+.nudge:active {
+  background: rgba(255, 154, 60, 0.25);
+}
+.nudge::before,
+.plus::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+.plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 .hint {
   margin: 0 0 14px;
@@ -114,6 +135,7 @@ function remove() {
 .quick .chip {
   justify-content: center;
   padding: 10px 0;
+  touch-action: manipulation;
 }
 .lock {
   display: flex;
@@ -133,10 +155,19 @@ function remove() {
   color: var(--text-3);
   font-size: 13px;
 }
+/* Always visible at the bottom of the sheet, even on short screens. */
 .actions {
+  position: sticky;
+  bottom: -6px;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 14px;
+  padding: 10px 0 6px;
+  background: #190e2c;
+}
+.dial-row :deep(.dial) {
+  max-width: min(250px, 36dvh) !important;
 }
 </style>

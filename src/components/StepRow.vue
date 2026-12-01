@@ -4,32 +4,40 @@ import { ref } from 'vue'
 import type { Step } from '../types'
 import { clock } from '../core/time'
 
-defineProps<{ step: Step; start: number; end: number }>()
+/** quietUntil: ignore taps until this time (just after a drag-to-reorder). */
+const props = defineProps<{ step: Step; start: number; end: number; quietUntil: number }>()
 const emit = defineEmits<{ edit: []; remove: [] }>()
 
-// Swipe left to delete; a plain tap opens the editor.
+// Swipe left to delete. A plain tap opens the editor on `click`, not on pointerup:
+// opening on pointerup let the same tap's click land on the new sheet's backdrop and close it.
 const dx = ref(0)
 let x0 = 0
+let y0 = 0
 let moved = false
 let tracking = false
 function down(e: PointerEvent) {
+  moved = false
   if ((e.target as HTMLElement).closest('.handle,.x')) return
   tracking = true
-  moved = false
   x0 = e.clientX
+  y0 = e.clientY
 }
 function move(e: PointerEvent) {
   if (!tracking) return
   const d = e.clientX - x0
-  if (Math.abs(d) > 6) moved = true
+  if (Math.abs(d) > 6 || Math.abs(e.clientY - y0) > 6) moved = true
   dx.value = Math.min(0, d)
 }
 function up() {
   if (!tracking) return
   tracking = false
   if (dx.value < -110) emit('remove')
-  else if (!moved) emit('edit')
   dx.value = 0
+}
+function tap(e: MouseEvent) {
+  if (moved || Date.now() < props.quietUntil) return
+  if ((e.target as HTMLElement).closest('.handle,.x')) return
+  emit('edit')
 }
 </script>
 
@@ -45,9 +53,16 @@ function up() {
       @pointermove="move"
       @pointerup="up"
       @pointercancel="up"
+      @click="tap"
       @keydown.enter="emit('edit')"
     >
-      <span class="handle" aria-label="drag">⋮⋮</span>
+      <span class="handle" aria-label="drag to reorder" @click.stop @contextmenu.prevent>
+        <svg viewBox="0 0 10 16" aria-hidden="true">
+          <circle cx="3" cy="3" r="1.4" /><circle cx="7" cy="3" r="1.4" />
+          <circle cx="3" cy="8" r="1.4" /><circle cx="7" cy="8" r="1.4" />
+          <circle cx="3" cy="13" r="1.4" /><circle cx="7" cy="13" r="1.4" />
+        </svg>
+      </span>
       <span class="time num">
         <b>{{ clock(start) }}</b>
         <small>{{ clock(end) }}</small>
@@ -85,28 +100,36 @@ function up() {
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 14px 46px 24px minmax(0, 1fr) auto auto 26px;
+  grid-template-columns: 26px 46px 24px minmax(0, 1fr) auto auto 26px;
   align-items: center;
   gap: 6px;
   min-height: 62px;
-  padding: 0 4px 0 4px;
+  padding: 0 4px 0 0;
   background: #1d1233;
   border: 1px solid var(--line);
   border-radius: 18px;
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .row:active {
   background: #24173f;
 }
 .handle {
-  text-align: center;
-  color: var(--text-3);
+  align-self: stretch;
+  display: grid;
+  place-items: center;
   cursor: grab;
-  font-size: 13px;
-  letter-spacing: -3px;
   touch-action: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.handle svg {
+  width: 10px;
+  height: 16px;
+  fill: var(--text-3);
 }
 .time {
   display: flex;
