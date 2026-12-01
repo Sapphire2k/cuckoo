@@ -1,109 +1,144 @@
 <script setup lang="ts">
-// "What now": the current step with a big ring countdown, or the wait before the first step.
+// "What now": the bird on top, the step inside a ring that empties as time runs out,
+// and a row of dots showing where you are in the routine.
 import { computed } from 'vue'
 import CuckooBird from './CuckooBird.vue'
+import RingTimer from './RingTimer.vue'
 import type { RunStep } from '../types'
 import type { Mood } from '../composables/useRunner'
 import { clock, countdown, MIN } from '../core/time'
 import { t } from '../i18n'
 
-const props = defineProps<{ step: RunStep | null; waitingFor: RunStep | null; startAt: number; now: number; mood: Mood }>()
+const props = defineProps<{
+  steps: RunStep[]
+  current: number
+  /** Start of the current step, or when the first step is due while waiting. */
+  startAt: number
+  /** When the routine was started (for the waiting ring). */
+  runStart: number
+  now: number
+  mood: Mood
+}>()
 
-const length = computed(() => (props.step ? props.step.minutes * MIN : 1))
-const left = computed(() => (props.step ? props.startAt + length.value - props.now : props.startAt - props.now))
-const over = computed(() => left.value < 0 && !!props.step)
-const frac = computed(() => (props.step ? Math.max(0, Math.min(1, left.value / length.value)) : 1))
-const R = 118
-const C = 2 * Math.PI * R
+const step = computed(() => props.steps[props.current] ?? null)
+const first = computed(() => props.steps.find((s) => !s.skipped) ?? null)
+const shown = computed(() => step.value ?? first.value)
+const length = computed(() => (step.value ? step.value.minutes * MIN : Math.max(MIN, props.startAt - props.runStart)))
+const endAt = computed(() => (step.value ? props.startAt + length.value : props.startAt))
+const left = computed(() => endAt.value - props.now)
+const over = computed(() => !!step.value && left.value < 0)
+const frac = computed(() => left.value / length.value)
+const overFrac = computed(() => (over.value ? -left.value / length.value : 0))
+const live = computed(() => props.steps.filter((s) => !s.skipped))
+const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1 : 0))
 </script>
 
 <template>
   <section class="now" :class="{ over }">
-    <div class="ring">
-      <svg viewBox="0 0 260 260" class="track">
-        <circle cx="130" cy="130" :r="R" class="bg" />
-        <circle cx="130" cy="130" :r="R" class="fg" :stroke-dasharray="C" :stroke-dashoffset="C * (1 - frac)" />
-      </svg>
-      <div class="inner">
-        <CuckooBird :mood="mood" :size="104" :door="false" />
-        <b class="num cd">{{ over ? '+' : '' }}{{ countdown(left) }}</b>
-        <span class="dim">{{ step ? (over ? t('over') : t('left')) : t('waiting') }}</span>
-      </div>
+    <div class="perch">
+      <CuckooBird :mood="mood" :size="84" :door="false" />
     </div>
-    <div v-if="step" class="title">
-      <span class="tag">{{ t('now') }}</span>
-      <h2>{{ step.emoji }} {{ step.name }}</h2>
-      <span class="dim num">{{ clock(startAt) }} – {{ clock(startAt + length) }}</span>
-    </div>
-    <div v-else-if="waitingFor" class="title">
-      <h2>{{ t('firstUp', { n: waitingFor.emoji + ' ' + waitingFor.name, t: clock(startAt) }) }}</h2>
+    <RingTimer :frac="frac" :over-frac="overFrac">
+      <span class="tag">
+        <template v-if="step">{{ t('stepOf', { i: position, n: live.length }) }}</template>
+        <template v-else>{{ t('firstUpTag') }}</template>
+      </span>
+      <span v-if="shown" class="name">
+        <span class="emoji">{{ shown.emoji }}</span>{{ shown.name }}
+      </span>
+      <b class="num cd">{{ over ? '+' : '' }}{{ countdown(left) }}</b>
+      <span class="sub num">
+        <template v-if="over">{{ t('over') }}</template>
+        <template v-else-if="step">{{ t('endsAt', { t: clock(endAt) }) }}</template>
+        <template v-else>{{ t('startsAt', { t: clock(startAt) }) }}</template>
+      </span>
+    </RingTimer>
+    <div class="dots" aria-hidden="true">
+      <i
+        v-for="(s, i) in steps"
+        :key="s.id"
+        :class="{ done: i < current && !s.skipped, cur: i === current, skip: s.skipped }"
+        :title="s.name"
+      />
     </div>
   </section>
 </template>
 
 <style scoped>
 .now {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.ring {
   position: relative;
-  width: min(78vw, 290px);
-  aspect-ratio: 1;
-}
-.track {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.bg {
-  fill: rgba(255, 255, 255, 0.03);
-  stroke: rgba(255, 255, 255, 0.08);
-  stroke-width: 14;
-}
-.fg {
-  fill: none;
-  stroke: var(--pumpkin);
-  stroke-width: 14;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.5s linear, stroke 0.3s;
-  filter: drop-shadow(0 0 10px rgba(255, 140, 50, 0.6));
-}
-.over .fg {
-  stroke: var(--late);
-  filter: drop-shadow(0 0 12px rgba(255, 111, 142, 0.7));
-}
-.inner {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding-top: 52px;
+}
+.perch {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+.tag {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pumpkin-2);
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 6px 0 2px;
+  font-size: clamp(20px, 6vw, 26px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.emoji {
+  font-size: 1.15em;
 }
 .cd {
-  font-size: 52px;
+  font-size: clamp(46px, 15vw, 64px);
   font-weight: 800;
   line-height: 1;
-  margin-top: 4px;
+  margin: 4px 0;
 }
 .over .cd {
   color: var(--late);
 }
-.title {
-  margin-top: 14px;
+.sub {
+  font-size: 14px;
+  color: var(--text-3);
 }
-.tag {
-  font-size: 13px;
+.over .sub {
+  color: var(--late);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--pumpkin-2);
-  text-transform: uppercase;
 }
-h2 {
-  margin: 4px 0;
-  font-size: 30px;
+.dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: width 0.3s, background 0.3s;
+}
+.dots i.done {
+  background: var(--ok);
+}
+.dots i.cur {
+  width: 26px;
+  background: var(--pumpkin);
+  box-shadow: 0 0 10px rgba(255, 140, 50, 0.7);
+}
+.over .dots i.cur {
+  background: var(--late);
+}
+.dots i.skip {
+  opacity: 0.3;
 }
 </style>

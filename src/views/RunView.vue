@@ -61,7 +61,7 @@ const status = computed(() =>
       </div>
     </section>
 
-    <CurrentCard :step="cur" :waiting-for="cur ? null : upNext" :start-at="startAt" :now="now" :mood="mood" />
+    <CurrentCard :steps="run.steps" :current="run.current" :start-at="startAt" :run-start="run.startedAt" :now="now" :mood="mood" />
 
     <div v-if="upNext && cur" class="next card">
       <span class="dim">{{ t('upNext') }}</span>
