@@ -75,10 +75,11 @@ function oneTap() {
 }
 .ideas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 8px;
 }
 .idea {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;

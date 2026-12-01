@@ -5,7 +5,7 @@ import type { AppState, Settings, Template } from '../types'
 const KEY = 'cuckoo:v1'
 
 export const defaultSettings = (): Settings => ({
-  lang: navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en',
+  lang: 'en',
   volume: 0.8,
   defaultSound: 'relaxing-bell-chime',
   delayMinutes: 5,

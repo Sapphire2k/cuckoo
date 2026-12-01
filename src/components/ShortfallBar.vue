@@ -22,7 +22,7 @@ const fill = computed(() => Math.min(100, (props.sf.available / Math.max(1, prop
     </div>
     <p class="ride">
       <span class="big">{{ ride.emoji }}</span>
-      {{ t('onlyBy', { e: '', v: lang() === 'zh' ? ride.zh : ride.en }) }}
+      {{ lang() === 'zh' ? ride.zh : ride.en }}
     </p>
   </div>
 </template>

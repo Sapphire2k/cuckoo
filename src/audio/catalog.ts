@@ -18,7 +18,7 @@ export const BUILT_IN: SoundInfo[] = [
   {
     id: 'relaxing-bell-chime',
     zh: '轻柔铃声',
-    en: 'Relaxing bell',
+    en: 'Gentle bell',
     url: file('relaxing-bell-chime'),
     source: 'https://mixkit.co/free-sound-effects/bell/ (Relaxing bell chime, #3109)',
     license: MIXKIT,
@@ -42,7 +42,7 @@ export const BUILT_IN: SoundInfo[] = [
   {
     id: 'morning-clock-alarm',
     zh: '晨间闹钟',
-    en: 'Morning clock',
+    en: 'Morning alarm',
     url: file('morning-clock-alarm'),
     source: 'https://mixkit.co/free-sound-effects/alarm/ (Morning clock alarm, #1003)',
     license: MIXKIT,
@@ -50,7 +50,7 @@ export const BUILT_IN: SoundInfo[] = [
   {
     id: 'melodic-clock-strike',
     zh: '古典钟声',
-    en: 'Melodic clock',
+    en: 'Clock chime',
     url: file('melodic-clock-strike'),
     source: 'https://mixkit.co/free-sound-effects/clock/ (Classic melodic clock strike, #1058)',
     license: MIXKIT,

@@ -17,13 +17,13 @@ export const PRESETS: Preset[] = [
   { key: 'toilet', emoji: '🚽', zh: '如厕', en: 'Bathroom', minutes: 10 },
   { key: 'dress', emoji: '👗', zh: '换装', en: 'Get dressed', minutes: 10 },
   { key: 'commute', emoji: '🚇', zh: '通勤', en: 'Commute', minutes: 30, fixed: true },
-  { key: 'bag', emoji: '🎒', zh: '收拾包', en: 'Pack bag', minutes: 5 },
-  { key: 'makeup', emoji: '💄', zh: '化妆', en: 'Make-up', minutes: 15 },
+  { key: 'bag', emoji: '🎒', zh: '收拾包', en: 'Pack your bag', minutes: 5 },
+  { key: 'makeup', emoji: '💄', zh: '化妆', en: 'Makeup', minutes: 15 },
   { key: 'dog', emoji: '🐕', zh: '遛狗', en: 'Walk the dog', minutes: 15 },
   { key: 'shower', emoji: '🚿', zh: '洗澡', en: 'Shower', minutes: 10 },
   { key: 'coffee', emoji: '☕', zh: '咖啡', en: 'Coffee', minutes: 5 },
-  { key: 'plants', emoji: '🪴', zh: '浇花', en: 'Water plants', minutes: 3 },
-  { key: 'kids', emoji: '🧒', zh: '送娃', en: 'Kids ready', minutes: 15 },
+  { key: 'plants', emoji: '🪴', zh: '浇花', en: 'Water the plants', minutes: 3 },
+  { key: 'kids', emoji: '🧒', zh: '送娃', en: 'Get the kids ready', minutes: 15 },
 ]
 
 export const DEFAULT_KEYS = ['wash', 'breakfast', 'toilet', 'dress', 'commute']

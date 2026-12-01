@@ -6,7 +6,7 @@ import { uid } from '../core/time'
 
 export function createFirst(target: string, activity: string) {
   const zh = state.settings.lang === 'zh'
-  const t = newTemplate(zh ? '我的计划' : 'My plan', target, activity)
+  const t = newTemplate(zh ? '我的计划' : 'My routine', target, activity)
   state.templates.push(t)
   state.activeId = t.id
 }
@@ -71,7 +71,7 @@ export function duplicateTemplate(id: string) {
   const copy: Template = {
     ...JSON.parse(JSON.stringify(src)),
     id: uid(),
-    name: src.name + (zh ? ' 副本' : ' copy'),
+    name: src.name + (zh ? ' 副本' : ' (copy)'),
   }
   copy.steps.forEach((s: Step) => (s.id = uid()))
   state.templates.push(copy)

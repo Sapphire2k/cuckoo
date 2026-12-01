@@ -28,7 +28,6 @@ export const zh = {
   // Shortfall
   notEnough: '时间不够，还差 {m}',
   needed: '需要 {a}，只剩 {b}',
-  onlyBy: '{e} {v}才赶得上',
   // Add sheet
   common: '常用环节',
   custom: '自定义',

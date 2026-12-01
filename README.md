@@ -25,7 +25,7 @@ Kiroween 2026 entry, **Costume Contest**.
    Drag to reorder, tap a name to rename, swipe left to delete (with Undo).
 3. **See the plan.** Every step shows its latest start. Not enough time? A bar shows the gap
    and the vehicle you would need, from a jog to a taxi to a rocket.
-4. **Start.** The time locks. The today view shows what now, what next, and time left.
+4. **Start routine.** The time locks. The today view shows what now, what next, and time left.
    At each step the alarm fades in. **Next** moves on; **Delay** snoozes and squeezes the
    later steps so you still arrive on time. Tap once = Delay, tap twice = Next, shake = Delay.
 5. **Run over?** You see "10 min late" at once, with "Catch up in one tap", or squeeze / skip

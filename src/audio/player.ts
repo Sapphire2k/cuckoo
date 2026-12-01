@@ -24,7 +24,7 @@ export function allSounds(): SoundInfo[] {
   const cuckoo: SoundInfo = {
     id: CUCKOO_ID,
     zh: '布谷鸟（合成）',
-    en: 'Cuckoo call (synth)',
+    en: 'Cuckoo call',
     url: '',
     source: 'Made in code (src/audio/cuckooCall.ts)',
     license: 'MIT',
