@@ -56,5 +56,5 @@ watch(
   <SettingsSheet :open="ui.sheet === 'settings'" @close="closeSheet" />
   <TemplateSheet :open="ui.sheet === 'templates'" @close="closeSheet" />
   <Overlays />
-  <DemoBar v-if="screen !== 'onboard'" />
+  <DemoBar v-if="screen === 'run'" />
 </template>

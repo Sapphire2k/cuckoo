@@ -5,6 +5,8 @@ export const ui = reactive({
   toast: null as null | { text: string; undo?: () => void; id: number },
   confirm: null as null | { text: string; resolve: (ok: boolean) => void },
   sheet: '' as '' | 'add' | 'time' | 'settings' | 'templates',
+  /** Step being edited in the step sheet ('' = closed). */
+  editId: '',
 })
 
 let timer = 0

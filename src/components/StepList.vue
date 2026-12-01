@@ -5,8 +5,8 @@ import { VueDraggable } from 'vue-draggable-plus'
 import StepRow from './StepRow.vue'
 import type { Step } from '../types'
 import { backward } from '../core/schedule'
-import { setSteps, updateStep, removeStep } from '../store/templates'
-import { toast } from '../composables/useUi'
+import { setSteps, removeStep } from '../store/templates'
+import { toast, ui } from '../composables/useUi'
 import { t } from '../i18n'
 
 const props = defineProps<{ steps: Step[]; target: number }>()
@@ -29,10 +29,9 @@ function remove(s: Step) {
       v-for="(s, i) in list"
       :key="s.id"
       :step="s"
-      :index="i"
       :start="slots[i]?.start ?? 0"
       :end="slots[i]?.end ?? 0"
-      @update="updateStep(s.id, $event)"
+      @edit="ui.editId = s.id"
       @remove="remove(s)"
     />
   </VueDraggable>

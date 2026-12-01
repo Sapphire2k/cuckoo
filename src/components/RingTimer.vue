@@ -13,8 +13,8 @@ const CX = 160
 const R = 128
 const C = 2 * Math.PI * R
 const over = computed(() => props.overFrac > 0)
-// While over, the red arc loops every full step length.
-const shown = computed(() => (over.value ? props.overFrac % 1 || 1 : Math.max(0, Math.min(1, props.frac))))
+// While over, a red arc grows; it stays full once the overrun equals the step length.
+const shown = computed(() => (over.value ? Math.min(1, props.overFrac) : Math.max(0, Math.min(1, props.frac))))
 // The knob sits at 12 o'clock and is rotated, so it always travels along the ring.
 const knobStyle = computed(() => ({ transform: `rotate(${shown.value * 360}deg)`, transformOrigin: `${CX}px ${CX}px` }))
 const ticks = Array.from({ length: 60 }, (_, i) => {

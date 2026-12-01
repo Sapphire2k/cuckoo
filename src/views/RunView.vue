@@ -116,7 +116,7 @@ const status = computed(() =>
   font-weight: 700;
 }
 .big {
-  font-size: 34px;
+  font-size: clamp(28px, 9vw, 34px);
   line-height: 1.1;
 }
 .cd {

@@ -2,7 +2,7 @@
 // Add a step: one tap on a common step, or type a name and pick minutes.
 import { ref, computed } from 'vue'
 import BottomSheet from './BottomSheet.vue'
-import DurationControl from './DurationControl.vue'
+import DurationDial from './DurationDial.vue'
 import { PRESETS, guessEmoji } from '../core/presets'
 import { addStep } from '../store/templates'
 import { active } from '../store/state'
@@ -45,7 +45,7 @@ function addCustom() {
     <p class="sub">{{ t('custom') }}</p>
     <div class="custom card">
       <input v-model="name" class="field" :placeholder="t('stepName')" maxlength="16" @keydown.enter="addCustom" />
-      <DurationControl v-model="minutes" slider />
+      <DurationDial v-model="minutes" :emoji="name.trim() ? guessEmoji(name) : '⏱️'" :size="220" />
       <button class="btn primary" :disabled="!name.trim()" @click="addCustom">+ {{ t('add') }}</button>
     </div>
     <button class="btn ghost done" @click="emit('close')">{{ t('done') }}</button>

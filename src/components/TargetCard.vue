@@ -14,16 +14,26 @@ const tomorrow = computed(() => new Date(props.target).getDate() !== new Date(pr
 
 <template>
   <button class="hero card" @click="$emit('edit')">
-    <div class="left">
-      <span class="label">{{ t('target') }} <span v-if="tomorrow" class="pill">+1</span></span>
-      <span class="time num">{{ clock(target) }}</span>
-      <span v-if="activity" class="act">→ {{ activity }}</span>
+    <div class="top">
+      <div class="left">
+        <span class="label">
+          {{ t('target') }}
+          <span v-if="tomorrow" class="tag">{{ t('tomorrow') }}</span>
+        </span>
+        <span class="time num">{{ clock(target) }}</span>
+        <span v-if="activity" class="act">→ {{ activity }}</span>
+      </div>
+      <CuckooBird :mood="short ? 'urgent' : 'calm'" :size="92" />
     </div>
-    <CuckooBird :mood="short ? 'urgent' : 'calm'" :size="96" />
     <div class="foot">
-      <span class="dim">{{ t('untilTarget') }}</span>
-      <b class="num cd" :class="{ late: short }">{{ countdown(left) }}</b>
-      <span v-if="firstStart" class="first">{{ t('firstStartAt', { t: clock(firstStart) }) }}</span>
+      <div class="col">
+        <span class="label">{{ t('untilTarget') }}</span>
+        <b class="num val" :class="{ late: short }">{{ countdown(left) }}</b>
+      </div>
+      <div v-if="firstStart" class="col right">
+        <span class="label">{{ t('startBy') }}</span>
+        <b class="num val">{{ clock(firstStart) }}</b>
+      </div>
     </div>
   </button>
 </template>
@@ -31,25 +41,47 @@ const tomorrow = computed(() => new Date(props.target).getDate() !== new Date(pr
 <style scoped>
 .hero {
   width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
   text-align: left;
   cursor: pointer;
-  padding: 20px 20px 16px;
+  padding: 18px 20px 16px;
   background: linear-gradient(150deg, rgba(169, 139, 255, 0.16), rgba(255, 154, 60, 0.07));
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.top :deep(svg) {
+  flex: 0 0 auto;
+  width: clamp(64px, 22vw, 92px);
+  height: auto;
 }
 .left {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .label {
-  color: var(--text-2);
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 14px;
   font-weight: 600;
+  color: var(--text-3);
+}
+.tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(169, 139, 255, 0.2);
+  color: var(--violet);
+  font-size: 12px;
 }
 .time {
-  font-size: 72px;
+  font-size: clamp(48px, 16vw, 72px);
   font-weight: 800;
   line-height: 1.05;
   background: linear-gradient(180deg, #fff, var(--pumpkin-2));
@@ -58,26 +90,35 @@ const tomorrow = computed(() => new Date(props.target).getDate() !== new Date(pr
   color: transparent;
 }
 .act {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 650;
   color: var(--pumpkin-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .foot {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-top: 12px;
-  padding-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-.cd {
-  font-size: 24px;
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-.first {
-  margin-left: auto;
-  color: var(--text-2);
-  font-size: 14px;
+.col.right {
+  align-items: flex-end;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.val {
+  font-size: clamp(21px, 6.6vw, 26px);
+  line-height: 1.15;
+}
+.val.late {
+  color: var(--late);
 }
 </style>

@@ -34,7 +34,7 @@ defineProps<{ run: Run; p: Projection }>()
         <span class="dot" />
         <span class="time num">{{ clock(p.arrival) }}</span>
         <span class="name">🏁 {{ t('target') }} {{ clock(run.target) }}</span>
-        <span class="len">{{ p.late ? t('late', { m: p.late }) : p.early ? t('early', { m: p.early }) : t('onTime') }}</span>
+        <span class="len num">{{ p.late ? `+${p.late}′` : p.early ? `−${p.early}′` : '✓' }}</span>
       </li>
     </ol>
   </section>
@@ -77,9 +77,16 @@ li {
 .time {
   color: var(--text-2);
 }
+.name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .len {
   color: var(--text-3);
   font-size: 14px;
+  white-space: nowrap;
 }
 .len s {
   opacity: 0.6;

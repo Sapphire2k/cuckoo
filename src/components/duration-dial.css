@@ -1,0 +1,90 @@
+/* Look of DurationDial: dark track, glowing pumpkin arc, emoji knob. */
+.dial {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  overflow: visible;
+}
+svg.dragging {
+  cursor: grabbing;
+}
+.track {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 44;
+}
+.lap {
+  fill: none;
+  stroke: rgba(255, 154, 60, 0.28);
+  stroke-width: 34;
+}
+.arc {
+  fill: none;
+  stroke: var(--pumpkin);
+  stroke-width: 34;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px rgba(255, 140, 50, 0.5));
+}
+.face {
+  fill: #1a1030;
+}
+.tick {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1.5;
+}
+.tick.big {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2.5;
+}
+.lbl {
+  fill: var(--text-3);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.knob-bg {
+  fill: #fff4e4;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  transition: r 0.15s;
+}
+.dragging .knob-bg {
+  r: 25;
+}
+.knob-emoji {
+  font-size: 20px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.value b {
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1;
+}
+.value span {
+  font-size: 15px;
+  color: var(--text-2);
+}
+.value small {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--pumpkin-2);
+}

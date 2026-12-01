@@ -1,45 +1,34 @@
 <script setup lang="ts">
-// One step in the plan: time range, name (tap to rename), minutes, swipe left or × to delete.
-import { ref, nextTick } from 'vue'
+// One step in the plan, on one line: drag handle, time range, name, length. Tap to edit.
+import { ref } from 'vue'
 import type { Step } from '../types'
-import DurationControl from './DurationControl.vue'
 import { clock } from '../core/time'
-import { t } from '../i18n'
 
-const props = defineProps<{ step: Step; start: number; end: number; index: number }>()
-const emit = defineEmits<{ update: [patch: Partial<Step>]; remove: [] }>()
+defineProps<{ step: Step; start: number; end: number }>()
+const emit = defineEmits<{ edit: []; remove: [] }>()
 
-const editing = ref(false)
-const draft = ref('')
-const input = ref<HTMLInputElement>()
-
-async function rename() {
-  draft.value = props.step.name
-  editing.value = true
-  await nextTick()
-  input.value?.select()
-}
-function save() {
-  if (draft.value.trim()) emit('update', { name: draft.value.trim() })
-  editing.value = false
-}
-
-// Swipe left to delete.
+// Swipe left to delete; a plain tap opens the editor.
 const dx = ref(0)
 let x0 = 0
+let moved = false
 let tracking = false
 function down(e: PointerEvent) {
-  if ((e.target as HTMLElement).closest('button,input,.handle')) return
+  if ((e.target as HTMLElement).closest('.handle,.x')) return
   tracking = true
+  moved = false
   x0 = e.clientX
 }
 function move(e: PointerEvent) {
-  if (tracking) dx.value = Math.min(0, e.clientX - x0)
+  if (!tracking) return
+  const d = e.clientX - x0
+  if (Math.abs(d) > 6) moved = true
+  dx.value = Math.min(0, d)
 }
 function up() {
   if (!tracking) return
   tracking = false
   if (dx.value < -110) emit('remove')
+  else if (!moved) emit('edit')
   dx.value = 0
 }
 </script>
@@ -49,29 +38,29 @@ function up() {
     <div class="bin">🗑</div>
     <div
       class="row"
+      role="button"
+      tabindex="0"
       :style="{ transform: `translateX(${dx}px)`, transition: dx ? 'none' : 'transform .25s' }"
       @pointerdown="down"
       @pointermove="move"
       @pointerup="up"
       @pointercancel="up"
+      @keydown.enter="emit('edit')"
     >
-      <div class="handle" aria-label="drag">⋮⋮</div>
-      <div class="time num">
+      <span class="handle" aria-label="drag">⋮⋮</span>
+      <span class="time num">
         <b>{{ clock(start) }}</b>
-        <span>{{ clock(end) }}</span>
-      </div>
-      <div class="main">
-        <div class="name">
-          <span class="emoji">{{ step.emoji }}</span>
-          <input v-if="editing" ref="input" v-model="draft" class="field mini" maxlength="16" @blur="save" @keydown.enter="save" />
-          <button v-else class="label" @click="rename">{{ step.name }}</button>
-          <button class="fixed" :class="{ on: step.fixed }" :title="t('fixedHint')" @click="emit('update', { fixed: !step.fixed })">
-            {{ step.fixed ? '🔒' : '🔓' }}
-          </button>
-        </div>
-        <DurationControl :model-value="step.minutes" @update:model-value="emit('update', { minutes: $event })" />
-      </div>
-      <button class="x" aria-label="delete" @click="emit('remove')">×</button>
+        <small>{{ clock(end) }}</small>
+      </span>
+      <span class="emoji">{{ step.emoji }}</span>
+      <span class="name">{{ step.name }}</span>
+      <svg v-if="step.fixed" class="lock" viewBox="0 0 16 16" aria-label="locked">
+        <rect x="3" y="7" width="10" height="7" rx="2" />
+        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+      </svg>
+      <span v-else />
+      <span class="len num">{{ step.minutes }}<small>′</small></span>
+      <button class="x" aria-label="delete" @click.stop="emit('remove')">×</button>
     </div>
   </div>
 </template>
@@ -79,8 +68,8 @@ function up() {
 <style scoped>
 .wrap {
   position: relative;
-  margin-bottom: 10px;
-  border-radius: var(--radius);
+  margin-bottom: 8px;
+  border-radius: 18px;
   overflow: hidden;
 }
 .bin {
@@ -89,26 +78,33 @@ function up() {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 24px;
+  padding-right: 22px;
   background: rgba(255, 111, 142, 0.25);
-  font-size: 22px;
+  font-size: 20px;
 }
 .row {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 14px 46px 24px minmax(0, 1fr) auto auto 26px;
   align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 4px;
+  gap: 6px;
+  min-height: 62px;
+  padding: 0 4px 0 4px;
   background: #1d1233;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 18px;
+  cursor: pointer;
   touch-action: pan-y;
+  user-select: none;
+}
+.row:active {
+  background: #24173f;
 }
 .handle {
-  padding: 8px 4px;
+  text-align: center;
   color: var(--text-3);
   cursor: grab;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: -3px;
   touch-action: none;
 }
@@ -116,66 +112,57 @@ function up() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 52px;
+  line-height: 1.15;
 }
 .time b {
-  font-size: 20px;
+  font-size: 16px;
   color: var(--pumpkin-2);
 }
-.time span {
-  font-size: 13px;
+.time small {
+  font-size: 12px;
   color: var(--text-3);
-}
-.main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-.name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
 }
 .emoji {
-  font-size: 22px;
+  font-size: 20px;
+  text-align: center;
 }
-.label {
-  border: none;
-  background: none;
-  font-size: 18px;
+.name {
+  font-size: 17px;
   font-weight: 650;
-  padding: 4px 2px;
-  cursor: text;
-  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.mini {
-  min-height: 38px;
-  width: 120px;
-  font-size: 16px;
+.lock {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 1.6;
 }
-.fixed {
-  border: none;
-  background: none;
-  opacity: 0.35;
-  cursor: pointer;
-  font-size: 14px;
+.len {
+  min-width: 46px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 154, 60, 0.14);
+  color: var(--pumpkin-2);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 750;
 }
-.fixed.on {
-  opacity: 0.9;
+.len small {
+  font-size: 13px;
+  margin-left: 1px;
 }
 .x {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border: none;
+  border-radius: 50%;
   background: transparent;
   color: var(--text-3);
-  font-size: 22px;
+  font-size: 20px;
   cursor: pointer;
 }
 </style>

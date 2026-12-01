@@ -67,7 +67,7 @@ async function reset() {
       </div>
       <label class="line">
         <span>{{ t('demo') }}</span>
-        <input v-model="state.settings.demo" type="checkbox" class="check" />
+        <input v-model="state.settings.demo" type="checkbox" class="switch" />
       </label>
     </div>
 

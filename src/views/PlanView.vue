@@ -7,6 +7,7 @@ import ShortfallBar from '../components/ShortfallBar.vue'
 import StepList from '../components/StepList.vue'
 import AddStepSheet from '../components/AddStepSheet.vue'
 import TimeSheet from '../components/TimeSheet.vue'
+import StepEditSheet from '../components/StepEditSheet.vue'
 import { active, state } from '../store/state'
 import { useDefault, clearSteps } from '../store/templates'
 import { startRun } from '../store/runActions'
@@ -77,6 +78,7 @@ async function start() {
 
     <AddStepSheet :open="ui.sheet === 'add'" @close="closeSheet" />
     <TimeSheet :open="ui.sheet === 'time'" @close="closeSheet" />
+    <StepEditSheet :id="ui.editId" @close="ui.editId = ''" />
   </main>
 </template>
 

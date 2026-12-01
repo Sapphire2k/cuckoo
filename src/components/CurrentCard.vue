@@ -30,6 +30,8 @@ const over = computed(() => !!step.value && left.value < 0)
 const frac = computed(() => left.value / length.value)
 const overFrac = computed(() => (over.value ? -left.value / length.value : 0))
 const live = computed(() => props.steps.filter((s) => !s.skipped))
+const cdText = computed(() => (over.value ? '+' : '') + countdown(left.value))
+const cdSize = computed(() => (cdText.value.length <= 5 ? 'l' : cdText.value.length <= 6 ? 'm' : 's'))
 const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1 : 0))
 </script>
 
@@ -46,7 +48,7 @@ const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1
       <span v-if="shown" class="name">
         <span class="emoji">{{ shown.emoji }}</span>{{ shown.name }}
       </span>
-      <b class="num cd">{{ over ? '+' : '' }}{{ countdown(left) }}</b>
+      <b class="num cd" :class="cdSize">{{ cdText }}</b>
       <span class="sub num">
         <template v-if="over">{{ t('over') }}</template>
         <template v-else-if="step">{{ t('endsAt', { t: clock(endAt) }) }}</template>
@@ -99,10 +101,16 @@ const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1
   font-size: 1.15em;
 }
 .cd {
-  font-size: clamp(46px, 15vw, 64px);
+  font-size: clamp(46px, 15vw, 62px);
   font-weight: 800;
   line-height: 1;
   margin: 4px 0;
+}
+.cd.m {
+  font-size: clamp(40px, 12.5vw, 52px);
+}
+.cd.s {
+  font-size: clamp(34px, 10.5vw, 44px);
 }
 .over .cd {
   color: var(--late);

@@ -10,6 +10,15 @@ select {
   color: inherit;
 }
 
+/* Multi-line text breaks into even lines instead of leaving one word alone. */
+h1,
+h2,
+p,
+.hint,
+.sub {
+  text-wrap: balance;
+}
+
 .page {
   max-width: 560px;
   margin: 0 auto;
@@ -142,10 +151,19 @@ input[type='range'] {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 14px 18px calc(env(safe-area-inset-bottom) + 16px);
-  background: linear-gradient(180deg, transparent, var(--bg-0) 40%);
+  padding: 26px 18px calc(env(safe-area-inset-bottom) + 16px);
+  background: linear-gradient(180deg, rgba(12, 6, 23, 0) 0, var(--bg-0) 26px);
   z-index: 20;
 }
+.bottom-bar .btn {
+  white-space: nowrap;
+  font-size: clamp(16px, 4.8vw, 19px);
+  padding: 0 clamp(14px, 4vw, 22px);
+}
+.bottom-bar .btn:not(.primary) {
+  background: #1e1434;
+}
+
 .bottom-bar > div {
   max-width: 560px;
   margin: 0 auto;
