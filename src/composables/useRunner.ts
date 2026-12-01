@@ -1,7 +1,7 @@
 // Watches the running plan: rings the alarm at the right moment and works out the mood.
 import { computed, watch } from 'vue'
 import { state } from '../store/state'
-import { project, latestStarts } from '../core/run'
+import { project, latestStarts, finishKind } from '../core/run'
 import { useNow } from './useNow'
 import { ring, stop, playSuccess } from '../audio/player'
 import { notify, buzz, keepAwake } from '../platform/notify'
@@ -62,7 +62,10 @@ export function useRunner() {
   watch(finished, (done) => {
     if (!done) return
     stop(0.1)
-    playSuccess(state.settings.volume)
+    const r = state.run!
+    const diff = Math.round(((r.finishedAt ?? Date.now()) - r.target) / 60000)
+    // Cheer only when you made it; a late finish ends quietly.
+    if (finishKind(diff) !== 'late') playSuccess(state.settings.volume)
   })
   watch(
     () => !!state.run && !finished.value,

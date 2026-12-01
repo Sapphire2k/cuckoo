@@ -7,7 +7,8 @@ import LatePanel from '../components/LatePanel.vue'
 import RunTimeline from '../components/RunTimeline.vue'
 import AlertOverlay from '../components/AlertOverlay.vue'
 import { state } from '../store/state'
-import { nextStep, delayStep, ack, endRun } from '../store/runActions'
+import { nextStep, delayStep, ack, endRun, catchUp } from '../store/runActions'
+import { flexible } from '../core/adjust'
 import { projection, ringing, mood, alertStep } from '../composables/useRunner'
 import { useNow } from '../composables/useNow'
 import { toast, confirmAsk } from '../composables/useUi'
@@ -35,6 +36,15 @@ function mute() {
   stop()
   ack(p.value.alertAt)
 }
+/** From the alarm: shorten later steps to win the time back, then silence this alert. */
+function doCatchUp() {
+  const at = p.value.alertAt
+  stop()
+  const left = catchUp()
+  ack(at)
+  toast(left > 0 ? t('cannotCatch', { m: left }) : t('caughtUp'))
+}
+const flexibleLeft = computed(() => flexible(run.value).length > 0)
 async function quit() {
   if (await confirmAsk(t('stopConfirm'))) {
     stop()
@@ -63,7 +73,16 @@ const status = computed(() =>
       </div>
     </section>
 
-    <CurrentCard :steps="run.steps" :current="run.current" :start-at="startAt" :run-start="run.startedAt" :now="now" :mood="mood" />
+    <CurrentCard
+      :steps="run.steps"
+      :current="run.current"
+      :start-at="startAt"
+      :run-start="run.startedAt"
+      :now="now"
+      :mood="mood"
+      @delay="doDelay"
+      @next="doNext"
+    />
 
     <div v-if="upNext && cur" class="next card">
       <span class="dim">{{ t('upNext') }}</span>
@@ -83,7 +102,19 @@ const status = computed(() =>
       </div>
     </div>
 
-    <AlertOverlay v-if="ringing" :step="upNext" :current="cur" :overtime="p.overtime" :late="p.late" :mood="mood" @next="doNext" @delay="doDelay" @mute="mute" />
+    <AlertOverlay
+      v-if="ringing"
+      :step="upNext"
+      :current="cur"
+      :overtime="p.overtime"
+      :late="p.late"
+      :mood="mood"
+      :flexible="flexibleLeft"
+      @next="doNext"
+      @delay="doDelay"
+      @mute="mute"
+      @catchup="doCatchUp"
+    />
   </main>
 </template>
 

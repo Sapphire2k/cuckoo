@@ -5,14 +5,23 @@ import CuckooBird from '../components/CuckooBird.vue'
 import { state } from '../store/state'
 import { endRun } from '../store/runActions'
 import { clock, MIN } from '../core/time'
+import { finishKind } from '../core/run'
 import { t, mins } from '../i18n'
 
 const run = computed(() => state.run!)
 const end = computed(() => run.value.finishedAt ?? Date.now())
 const diff = computed(() => Math.round((end.value - run.value.target) / MIN))
-const verdict = computed(() =>
-  diff.value > 0 ? t('lateBy', { m: diff.value }) : diff.value < 0 ? t('earlyBy', { m: -diff.value }) : t('onTimeExact'),
+/** Three endings: late, on time (within 2 min early), or early. */
+const kind = computed(() => finishKind(diff.value))
+const title = computed(() =>
+  kind.value === 'late' ? t('successLate', { m: diff.value }) : kind.value === 'early' ? t('successEarly') : t('successOnTime'),
 )
+const sub = computed(() => {
+  const at = clock(end.value)
+  if (kind.value === 'late') return t('subLate', { t: at })
+  if (kind.value === 'early') return t('subEarly', { t: at, m: -diff.value })
+  return t('subOnTime', { t: at })
+})
 const done = computed(() => run.value.steps.filter((s) => !s.skipped).length)
 const firstStart = computed(() => run.value.steps.find((s) => s.startedAt)?.startedAt ?? run.value.startedAt)
 const delays = computed(() => run.value.steps.reduce((a, s) => a + (s.delays ?? 0), 0))
@@ -25,16 +34,21 @@ const bits = Array.from({ length: 42 }, (_, i) => ({
   color: colors[i % colors.length],
   size: 6 + Math.random() * 8,
   round: Math.random() > 0.5,
+  /** Resting spot when motion is reduced (confetti then stays still instead of falling). */
+  y: 4 + Math.random() * 60,
+  spin: Math.random() * 360,
 }))
 </script>
 
 <template>
   <main class="page success">
-    <div class="confetti" aria-hidden="true">
+    <div v-if="kind !== 'late'" class="confetti" aria-hidden="true">
       <i
         v-for="(b, i) in bits"
         :key="i"
         :style="{
+          '--y': b.y + 'vh',
+          '--spin': b.spin + 'deg',
           left: b.left + '%',
           background: b.color,
           width: b.size + 'px',
@@ -45,10 +59,10 @@ const bits = Array.from({ length: 42 }, (_, i) => ({
         }"
       />
     </div>
-    <CuckooBird mood="happy" :size="230" class="fade-up" />
-    <h1 class="fade-up">{{ diff > 0 ? t('successLate') : t('successTitle') }}</h1>
+    <CuckooBird :mood="kind === 'late' ? 'calm' : 'happy'" :size="230" class="fade-up" />
+    <h1 class="fade-up" :class="kind">{{ title }}</h1>
     <p class="sub fade-up">
-      {{ t('successSub', { t: clock(end), s: verdict }) }}
+      {{ sub }}
       <template v-if="run.activity"><br />→ {{ run.activity }}</template>
     </p>
     <div class="stats fade-up">
@@ -79,6 +93,10 @@ h1 {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+h1.late {
+  background: none;
+  color: var(--late);
 }
 .sub {
   font-size: 19px;
@@ -119,5 +137,13 @@ h1 {
   position: absolute;
   top: -20px;
   animation: confetti linear infinite;
+}
+/* "Reduce motion" on: confetti stays, scattered and still, instead of vanishing. */
+@media (prefers-reduced-motion: reduce) {
+  .confetti i {
+    top: var(--y);
+    transform: rotate(var(--spin));
+    animation: none !important;
+  }
 }
 </style>

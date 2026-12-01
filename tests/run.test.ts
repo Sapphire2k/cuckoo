@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRun, next, project } from '../src/core/run'
+import { createRun, next, project, finishKind } from '../src/core/run'
 import { catchUp, delay, suggestions, compressStep, skipStep } from '../src/core/adjust'
 import { defaultSteps, newTemplate } from '../src/core/presets'
 import { MIN } from '../src/core/time'
@@ -57,6 +57,13 @@ describe('running a plan', () => {
     const cut = run.steps.slice(1, 4).map((s) => s.planned - s.minutes)
     expect(cut.reduce((a, b) => a + b, 0)).toBe(5)
     expect(Math.max(...cut) - Math.min(...cut)).toBeLessThanOrEqual(1)
+  })
+
+  it('names the ending: late, on time (up to 2 min early) or early', () => {
+    expect(finishKind(1)).toBe('late')
+    expect(finishKind(0)).toBe('onTime')
+    expect(finishKind(-2)).toBe('onTime')
+    expect(finishKind(-3)).toBe('early')
   })
 
   it('finishes after the last step', () => {

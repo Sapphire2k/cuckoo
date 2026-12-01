@@ -63,6 +63,8 @@ export interface Settings {
   repeatDays: number[]
   notify: boolean
   demo: boolean
+  /** Version of the built-in sound list this data was saved with. */
+  soundsRev?: number
 }
 
 export interface AppState {

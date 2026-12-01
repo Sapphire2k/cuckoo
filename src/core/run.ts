@@ -92,6 +92,15 @@ export function project(run: Run, now: number): Projection {
   }
 }
 
+/**
+ * How the routine ended, from minutes past the target (negative = early).
+ * Up to 2 minutes early still counts as "on time": the goal is to arrive just in time.
+ */
+export function finishKind(diffMin: number): 'late' | 'onTime' | 'early' {
+  if (diffMin > 0) return 'late'
+  return diffMin < -2 ? 'early' : 'onTime'
+}
+
 /** Latest start of each remaining step, counted back from the target. */
 export function latestStarts(run: Run): (number | null)[] {
   const out: (number | null)[] = run.steps.map(() => null)

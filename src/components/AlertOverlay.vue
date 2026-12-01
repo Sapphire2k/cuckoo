@@ -9,8 +9,18 @@ import { countdown } from '../core/time'
 import { state } from '../store/state'
 import { t } from '../i18n'
 
-const props = defineProps<{ step: RunStep | null; current: RunStep | null; overtime: number; late: number; mood: Mood }>()
-const emit = defineEmits<{ next: []; delay: []; mute: [] }>()
+const props = defineProps<{
+  step: RunStep | null
+  current: RunStep | null
+  overtime: number
+  late: number
+  mood: Mood
+  /** Later steps can still be shortened or skipped. */
+  flexible: boolean
+}>()
+const emit = defineEmits<{ next: []; delay: []; mute: []; catchup: [] }>()
+// When running late, the fix must be reachable right here, not hidden under the alarm.
+const canCatchUp = computed(() => props.late > 0 && props.flexible)
 
 const title = computed(() => {
   if (props.overtime > 60_000 && props.current) return t('overBy', { n: props.current.name, t: countdown(props.overtime) })
@@ -39,7 +49,10 @@ onBeforeUnmount(() => stopShake())
       </div>
       <div class="actions">
         <button class="btn primary big next" @click="emit('next')">Next →</button>
-        <button class="btn big" @click="emit('delay')">{{ t('delay') }} +{{ state.settings.delayMinutes }}′</button>
+        <div class="row" :class="{ two: canCatchUp }">
+          <button class="btn big" @click="emit('delay')">{{ t('delay') }} +{{ state.settings.delayMinutes }}′</button>
+          <button v-if="canCatchUp" class="btn big catch" @click="emit('catchup')">⚡ {{ t('catchUpShort') }}</button>
+        </div>
         <p class="dim hint">{{ t('gestureHint') }}</p>
       </div>
     </div>
@@ -56,13 +69,14 @@ onBeforeUnmount(() => stopShake())
   align-items: center;
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 22px);
-  background: radial-gradient(80vmax 60vmax at 50% 35%, rgba(255, 154, 60, 0.28), rgba(12, 6, 23, 0.96) 60%);
-  backdrop-filter: blur(10px);
+  /* Solid base: the page behind must not show through and clutter the alarm. */
+  background: radial-gradient(80vmax 60vmax at 50% 35%, rgba(255, 154, 60, 0.28), transparent 60%), #0c0617;
   animation: fade-up 0.35s ease both;
   user-select: none;
 }
-.urgent {
-  background: radial-gradient(80vmax 60vmax at 50% 35%, rgba(255, 111, 142, 0.32), rgba(12, 6, 23, 0.96) 60%);
+/* `.alarm.` keeps this off the bird, whose root svg also carries the mood class. */
+.alarm.urgent {
+  background: radial-gradient(80vmax 60vmax at 50% 35%, rgba(255, 111, 142, 0.32), transparent 60%), #0c0617;
 }
 .mute {
   align-self: flex-end;
@@ -105,6 +119,22 @@ h1 {
   min-height: 76px;
   font-size: 26px;
   animation: glow-pulse 1.6s ease-in-out infinite;
+}
+.row {
+  display: grid;
+  gap: 10px;
+}
+.row.two {
+  grid-template-columns: 1fr 1fr;
+}
+.row .btn {
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.catch {
+  border-color: rgba(94, 230, 200, 0.6);
+  background: rgba(94, 230, 200, 0.14);
+  color: var(--ok);
 }
 .hint {
   text-align: center;

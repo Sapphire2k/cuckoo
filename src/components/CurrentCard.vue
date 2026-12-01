@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // "What now": the bird on top, the step inside a ring that empties as time runs out,
 // and a row of dots showing where you are in the routine.
+// While a step runs, the ring takes the same taps as the alarm: once = Delay, twice = Next.
 import { computed } from 'vue'
 import CuckooBird from './CuckooBird.vue'
 import RingTimer from './RingTimer.vue'
 import type { RunStep } from '../types'
 import type { Mood } from '../composables/useRunner'
 import { clock, countdown, MIN } from '../core/time'
+import { tapCounter } from '../platform/gestures'
 import { t } from '../i18n'
 
 const props = defineProps<{
@@ -33,6 +35,15 @@ const live = computed(() => props.steps.filter((s) => !s.skipped))
 const cdText = computed(() => (over.value ? '+' : '') + countdown(left.value))
 const cdSize = computed(() => (cdText.value.length <= 5 ? 'l' : cdText.value.length <= 6 ? 'm' : 's'))
 const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1 : 0))
+
+const emit = defineEmits<{ delay: []; next: [] }>()
+const onTap = tapCounter(
+  () => emit('delay'),
+  () => emit('next'),
+)
+function tap() {
+  if (step.value) onTap()
+}
 </script>
 
 <template>
@@ -40,7 +51,7 @@ const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1
     <div class="perch">
       <CuckooBird :mood="mood" :size="84" :door="false" />
     </div>
-    <RingTimer :frac="frac" :over-frac="overFrac">
+    <RingTimer :frac="frac" :over-frac="overFrac" class="tap-ring" :class="{ live: !!step }" @click="tap">
       <span class="tag">
         <template v-if="step">{{ t('stepOf', { i: position, n: live.length }) }}</template>
         <template v-else>{{ t('firstUpTag') }}</template>
@@ -63,6 +74,7 @@ const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1
         :title="s.name"
       />
     </div>
+    <p v-if="step" class="hint">{{ t('ringHint') }}</p>
   </section>
 </template>
 
@@ -148,5 +160,24 @@ const position = computed(() => (step.value ? live.value.indexOf(step.value) + 1
 }
 .dots i.skip {
   opacity: 0.3;
+}
+.tap-ring {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tap-ring.live {
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.tap-ring.live:active {
+  transform: scale(0.97);
+}
+.hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
 }
 </style>
