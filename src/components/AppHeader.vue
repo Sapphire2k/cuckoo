@@ -17,7 +17,7 @@ const icon = `${import.meta.env.BASE_URL}icon-192.png`
       <span>{{ state.settings.lang === 'zh' ? '酷酷踩点' : 'Cuckoo' }}</span>
     </div>
     <button class="chip" :disabled="locked" @click="openSheet('templates')">
-      {{ locked ? '🔒 ' : '' }}{{ name }} <span class="dim">▾</span>
+      {{ name }} <span v-if="!locked" class="dim">▾</span>
     </button>
     <button class="icon-btn" :aria-label="t('settings')" @click="openSheet('settings')">⚙︎</button>
   </header>

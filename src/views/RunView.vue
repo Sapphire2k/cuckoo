@@ -51,7 +51,7 @@ const status = computed(() =>
     <AppHeader locked />
     <section class="top card">
       <div class="half">
-        <span class="label">🔒 {{ t('target') }}</span>
+        <span class="label">{{ t('target') }}</span>
         <b class="num big">{{ clock(run.target) }}</b>
       </div>
       <div class="half right">
