@@ -49,15 +49,17 @@ const status = computed(() =>
 <template>
   <main class="page">
     <AppHeader locked />
-    <section class="top">
-      <div>
-        <span class="dim">🔒 {{ t('target') }}</span>
-        <b class="num tgt">{{ clock(run.target) }}</b>
+    <section class="top card">
+      <div class="half">
+        <span class="label">🔒 {{ t('target') }}</span>
+        <b class="num big">{{ clock(run.target) }}</b>
       </div>
-      <div class="right">
-        <span class="dim">{{ t('untilTarget') }}</span>
-        <b class="num cd" :class="{ late: p.late }">{{ countdown(run.target - now) }}</b>
-        <span class="pill" :class="p.late ? 'late' : 'ok'">{{ status }}</span>
+      <div class="half right">
+        <span class="label">
+          {{ t('untilTarget') }}
+          <span class="state" :class="p.late ? 'late' : 'ok'">· {{ status }}</span>
+        </span>
+        <b class="num big cd" :class="{ late: p.late }">{{ countdown(run.target - now) }}</b>
       </div>
     </section>
 
@@ -87,33 +89,40 @@ const status = computed(() =>
 
 <style scoped>
 .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 4px 4px 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 22px;
+  padding: 14px 18px;
 }
-.top > div {
+.half {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 .right {
   align-items: flex-end;
-  gap: 2px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
 }
-.tgt {
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-3);
+}
+.state {
+  font-weight: 700;
+}
+.big {
   font-size: 34px;
+  line-height: 1.1;
 }
 .cd {
-  font-size: 34px;
   color: var(--pumpkin-2);
 }
 .cd.late {
-  color: var(--late);
-}
-.pill.ok {
-  color: var(--ok);
-}
-.pill.late {
   color: var(--late);
 }
 .next {
