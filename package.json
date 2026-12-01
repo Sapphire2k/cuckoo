@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Cuckoo (酷酷踩点) - plan backwards from the time you must arrive, and get nudged step by step.",
+  "author": "Sapphire2k",
   "license": "MIT",
   "type": "module",
   "scripts": {
