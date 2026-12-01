@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Keep zh and en in sync",
+  "description": "When the Chinese text file changes, add or update the same keys in English.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/i18n/zh.ts"] },
+  "then": {
+    "type": "askAgent",
+    "prompt": "src/i18n/zh.ts changed. Make sure src/i18n/en.ts has the same keys with plain, clear English. Run `npx vue-tsc -b` to confirm the types match."
+  }
+}

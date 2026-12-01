@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Keep files under 200 lines",
+  "description": "After editing source, check every file stays under 200 lines and split it if not.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/**/*.vue", "src/**/*.ts", "src/**/*.css"] },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run lines`. If a file is over 200 lines, split it into a smaller component or module, then say what changed and how to verify it."
+  }
+}

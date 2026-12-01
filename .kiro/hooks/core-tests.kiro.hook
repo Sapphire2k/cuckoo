@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Run core tests on logic change",
+  "description": "When scheduling logic changes, run the Vitest suite and fix any failure before moving on.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/core/**/*.ts", "tests/**/*.ts"] },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in src/core or tests changed. Run `npm test`. If a test fails, explain why and fix the code (not the test) unless the requirement changed."
+  }
+}

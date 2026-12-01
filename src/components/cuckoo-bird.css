@@ -1,0 +1,95 @@
+/* Motion for CuckooBird: calm float, sleepy breathing, gentle peek, urgent shake, happy jump. */
+.bird {
+  overflow: visible;
+  display: block;
+}
+.body,
+.wing,
+.hand,
+.hand2 {
+  transform-box: view-box;
+}
+.body {
+  transform-origin: 100px 176px;
+}
+.calm .body {
+  animation: float 3.2s ease-in-out infinite;
+}
+.sleepy .body {
+  animation: breathe 4s ease-in-out infinite;
+}
+.gentle .body {
+  animation: peek-up 0.7s ease-out both, float 2.4s 0.7s ease-in-out infinite;
+}
+.urgent .body {
+  animation: shake 0.55s ease-in-out infinite;
+}
+.happy .body {
+  animation: jump 0.9s ease-in-out infinite;
+}
+.wing.left {
+  transform-origin: 70px 132px;
+}
+.wing.right {
+  transform-origin: 130px 132px;
+}
+.happy .wing.left,
+.urgent .wing.left {
+  animation: flap-l 0.32s ease-in-out infinite;
+}
+.happy .wing.right,
+.urgent .wing.right {
+  animation: flap-r 0.32s ease-in-out infinite;
+}
+.gentle .wing.left {
+  animation: flap-l 1.2s ease-in-out infinite;
+}
+.gentle .wing.right {
+  animation: flap-r 1.2s ease-in-out infinite;
+}
+.hand,
+.hand2 {
+  transform-origin: 100px 86px;
+}
+.hand {
+  animation: spin 12s linear infinite;
+}
+.hand2 {
+  animation: spin 72s linear infinite;
+}
+.urgent .hand {
+  animation-duration: 1.5s;
+}
+.zz,
+.notes text,
+.sweat {
+  animation: float 1.6s ease-in-out infinite;
+}
+.z2 {
+  animation-delay: 0.6s;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flap-l {
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes flap-r {
+  50% {
+    transform: rotate(22deg);
+  }
+}
+@keyframes peek-up {
+  from {
+    transform: translateY(40px) scale(0.8);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-6px) scale(1.03);
+    opacity: 1;
+  }
+}

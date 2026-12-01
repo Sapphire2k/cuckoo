@@ -1,0 +1,81 @@
+/* Dark Halloween night: deep purple, pumpkin glow. Contrast first. */
+:root {
+  --bg-0: #0c0617;
+  --bg-1: #150b28;
+  --bg-2: #201338;
+  --card: rgba(255, 255, 255, 0.055);
+  --card-2: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #f6f1ff;
+  --text-2: #cbbde9;
+  --text-3: #9283b8;
+  --pumpkin: #ff9a3c;
+  --pumpkin-2: #ffc078;
+  --violet: #a98bff;
+  --ok: #5ee6c8;
+  --warn: #ffcf5a;
+  --late: #ff6f8e;
+  --ink: #1b0e06;
+  --radius: 22px;
+  --radius-s: 14px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --glow: 0 0 0 1px rgba(255, 170, 90, 0.35), 0 10px 40px rgba(255, 140, 50, 0.35);
+  --font: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --mono: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60vmax 40vmax at 85% -10%, rgba(140, 90, 255, 0.28), transparent 60%),
+    radial-gradient(50vmax 35vmax at 0% 110%, rgba(255, 130, 40, 0.16), transparent 60%),
+    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 70% 15%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1.5px 1.5px at 40% 70%, rgba(255, 255, 255, 0.25), transparent 60%),
+    radial-gradient(1px 1px at 90% 60%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0) 70%);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.ok {
+  color: var(--ok);
+}
+.warn {
+  color: var(--warn);
+}
+.late {
+  color: var(--late);
+}
+.dim {
+  color: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
