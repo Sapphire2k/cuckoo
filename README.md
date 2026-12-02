@@ -12,7 +12,7 @@ Kiroween 2026 entry, **Costume Contest**.
 
 ## Try it
 
-- Live: _(GitHub Pages link goes here after deploy)_
+- Live: https://sapphire2k.github.io/cuckoo/
 - Add `?demo=1` to the link to get a fast-forward bar (+1 / +5 / +10 min) for demos.
 - Works on phones and Mac. Install it: Safari "Add to Home Screen" / "Add to Dock",
   or Chrome "Install app". It works offline after the first visit.
@@ -24,7 +24,7 @@ Kiroween 2026 entry, **Costume Contest**.
    (wash up 5, breakfast 10, bathroom 10, dress 10, commute 30 = 65 min).
    Drag to reorder, tap a name to rename, swipe left to delete (with Undo).
 3. **See the plan.** Every step shows its latest start. Not enough time? A bar shows the gap
-   and the vehicle you would need, from a jog to a taxi to a rocket.
+   and the vehicle you would need, from a jog to a taxi to a helicopter.
 4. **Start routine.** The time locks. The today view shows what now, what next, and time left.
    At each step the alarm fades in. **Next** moves on; **Delay** snoozes and squeezes the
    later steps so you still arrive on time. Tap once = Delay, tap twice = Next, shake = Delay.
