@@ -97,8 +97,8 @@ const status = computed(() =>
 
     <div class="bottom-bar">
       <div>
-        <button class="btn delay" @click="doDelay">{{ t('delay') }} +{{ state.settings.delayMinutes }}′</button>
-        <button class="btn primary next-btn" @click="doNext">{{ cur ? 'Next →' : t('startNow') }}</button>
+        <button class="btn delay" @click="doDelay">{{ t('delayBtn', { m: state.settings.delayMinutes }) }}</button>
+        <button class="btn primary next-btn" @click="doNext">{{ cur ? t('next') + ' →' : t('startNow') }}</button>
       </div>
     </div>
 

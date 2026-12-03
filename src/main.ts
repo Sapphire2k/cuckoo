@@ -5,6 +5,7 @@ import './styles/theme.css'
 import './styles/base.css'
 import './styles/controls.css'
 import './styles/anim.css'
+import './store/localize'
 
 createApp(App).mount('#app')
 

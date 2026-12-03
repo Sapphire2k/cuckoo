@@ -9,5 +9,5 @@ runs over, and offers one-tap fixes (squeeze or skip a later step).
 - Audience: anyone who leaves home on a tight morning schedule.
 - Copy style: plain and clear. No dry feature talk, no fancy or jokey wording.
   Exception: default step names use the short elegant set 梳洗 / 早餐 / 如厕 / 换装 / 通勤.
-- Buttons say "Next" (not 完成) and "Delay".
+- Buttons say "Next" (not 完成) and "Delay"; in Chinese, 下一步 and 推迟. No English left in Chinese mode.
 - Out of scope: calendar sync, routes and ride-hailing, ringing after the browser is closed.

@@ -48,9 +48,9 @@ onBeforeUnmount(() => stopShake())
         <p v-if="step" class="emoji">{{ step.emoji }}</p>
       </div>
       <div class="actions">
-        <button class="btn primary big next" @click="emit('next')">Next →</button>
+        <button class="btn primary big next" @click="emit('next')">{{ t('next') }} →</button>
         <div class="row" :class="{ two: canCatchUp }">
-          <button class="btn big" @click="emit('delay')">{{ t('delay') }} +{{ state.settings.delayMinutes }}′</button>
+          <button class="btn big" @click="emit('delay')">{{ t('delayBtn', { m: state.settings.delayMinutes }) }}</button>
           <button v-if="canCatchUp" class="btn big catch" @click="emit('catchup')">⚡ {{ t('catchUpShort') }}</button>
         </div>
         <p class="dim hint">{{ t('gestureHint') }}</p>

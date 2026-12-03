@@ -40,6 +40,24 @@ export function newTemplate(name: string, target: string, activity = '', steps: 
   return { id: uid(), name, target, activity, steps }
 }
 
+/** A built-in step name in the other language becomes this language. Names the user typed stay. */
+export function localStepName(name: string, lang: 'zh' | 'en'): string {
+  const hit = PRESETS.find((p) => p.zh === name || p.en === name)
+  return hit ? hit[lang] : name
+}
+
+const ROUTINE = { zh: '我的计划', en: 'My routine' }
+const COPY = { zh: ' 副本', en: ' (copy)' }
+
+/** "My routine" and "My routine (copy)" follow the language. Names the user typed stay. */
+export function localRoutineName(name: string, lang: 'zh' | 'en'): string {
+  for (const from of ['zh', 'en'] as const) {
+    if (name === ROUTINE[from]) return ROUTINE[lang]
+    if (name === ROUTINE[from] + COPY[from]) return ROUTINE[lang] + COPY[lang]
+  }
+  return name
+}
+
 /** A friendly emoji for a custom step name. */
 export function guessEmoji(name: string): string {
   const n = name.toLowerCase()

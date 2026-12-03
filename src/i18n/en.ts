@@ -71,6 +71,7 @@ export const en: Dict = {
   stopConfirm: "End today's routine?",
   timeline: 'Timeline',
   delay: 'Delay',
+  delayBtn: 'Delay +{m}′',
   delayed: 'Pushed back {m} min. Later steps were shortened so you still arrive on time.',
   // Alert
   timeFor: 'Time for {n}',
